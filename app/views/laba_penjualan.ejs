@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Laba Penjualan</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <%- include("partials/admin-style") %>
+</head>
+
+<body>
+  <div class="admin-shell">
+    <%- include("partials/admin-sidebar", { active: "laba-penjualan" }) %>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <div class="eyebrow">Profit</div>
+          <h1 class="page-title">Laba Penjualan</h1>
+          <p class="page-subtitle">Pantau total penjualan, modal, dan laba dari transaksi yang sudah lunas.</p>
+        </div>
+      </div>
+
+      <div class="card section-card">
+        <div class="section-heading">
+          <div>
+            <h4 class="section-title">Ringkasan Laba</h4>
+            <p class="section-muted">Pilih periode atau gunakan rentang tanggal tertentu.</p>
+          </div>
+        </div>
+
+        <form method="GET" action="/admin/laba-penjualan" class="report-filter-form">
+          <div class="filter-field">
+            <label>Periode</label>
+            <select name="periode" class="form-select">
+              <option value="hariIni" <%= filter.periode === "hariIni" ? "selected" : "" %>>Hari Ini</option>
+              <option value="mingguIni" <%= filter.periode === "mingguIni" ? "selected" : "" %>>Minggu Ini</option>
+              <option value="bulanIni" <%= filter.periode === "bulanIni" ? "selected" : "" %>>Bulan Ini</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label>Dari Tanggal</label>
+            <input type="date" name="tanggal_mulai" class="form-control" value="<%= filter.tanggalMulai %>">
+          </div>
+
+          <div class="filter-field">
+            <label>Sampai Tanggal</label>
+            <input type="date" name="tanggal_selesai" class="form-control" value="<%= filter.tanggalSelesai %>">
+          </div>
+
+          <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Terapkan</button>
+            <a href="/admin/laba-penjualan" class="btn btn-secondary">Reset</a>
+          </div>
+        </form>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="metric-card">
+              <div class="metric-label">Total Penjualan</div>
+              <div class="metric-value text-primary">
+                Rp <%= Number( statistik.total_penjualan || 0 ).toLocaleString("id-ID") %>
+              </div>
+              <div class="metric-note">Pendapatan transaksi</div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="metric-card">
+              <div class="metric-label">Total Modal</div>
+              <div class="metric-value text-danger">
+                Rp <%= Number( statistik.total_modal || 0 ).toLocaleString("id-ID") %>
+              </div>
+              <div class="metric-note">Biaya produk</div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="metric-card">
+              <div class="metric-label">Total Laba</div>
+              <div class="metric-value text-success">
+                Rp <%= Number( statistik.total_laba || 0 ).toLocaleString("id-ID") %>
+              </div>
+              <div class="metric-note">Selisih penjualan</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <div class="section-heading">
+            <div>
+              <h4 class="section-title">Ringkasan Produk Terbeli</h4>
+              <p class="section-muted">Jumlah produk yang terbeli sesuai filter tanggal atau periode aktif.</p>
+            </div>
+
+            <div class="summary-total">
+              <span>Total Item</span>
+              <strong><%= produkTerbeli.reduce(function(total, item){ return total + Number(item.total_terbeli || 0); }, 0) %></strong>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Produk</th>
+                  <th>Total Terbeli</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <% if (produkTerbeli.length === 0) { %>
+                  <tr>
+                    <td colspan="2" class="text-center text-muted py-5">
+                      Belum ada produk terbeli pada periode ini
+                    </td>
+                  </tr>
+                <% } %>
+
+                <% produkTerbeli.forEach(function(item){ %>
+                  <tr>
+                    <td><%= item.nama_barang %></td>
+                    <td><span class="badge bg-primary"><%= item.total_terbeli %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Data Transaksi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <%- include("partials/admin-style") %>
+</head>
+
+<body>
+  <div class="admin-shell">
+    <%- include("partials/admin-sidebar", { active: "transaksi" }) %>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <div class="eyebrow">Orders</div>
+          <h1 class="page-title">Data Transaksi</h1>
+          <p class="page-subtitle">Pantau pembayaran, penjualan, dan status pesanan.</p>
+        </div>
+
+      </div>
+
+      <!-- Statistik -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="metric-card">
+            <div class="metric-label">Total Transaksi</div>
+            <div class="metric-value"><%= transaksi.length %></div>
+            <div class="metric-note">Semua pesanan</div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="metric-card">
+            <div class="metric-label">Menunggu</div>
+            <div class="metric-value text-warning">
+              <%= transaksi.filter( t=> t.status_pembayaran ===
+                'Menunggu Pembayaran'
+                ).length %>
+            </div>
+            <div class="metric-note">Perlu diproses</div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="metric-card">
+            <div class="metric-label">Lunas</div>
+            <div class="metric-value text-success">
+              <%= transaksi.filter( t=> t.status_pembayaran ===
+                'Lunas'
+                ).length %>
+            </div>
+            <div class="metric-note">Selesai</div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="metric-card">
+            <div class="metric-label">Dibatalkan</div>
+            <div class="metric-value text-danger">
+              <%= transaksi.filter( t=> t.status_pembayaran ===
+                'Dibatalkan'
+                ).length %>
+            </div>
+            <div class="metric-note">Tidak diproses</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel -->
+      <div class="card section-card">
+        <div class="section-heading">
+          <div>
+            <h4 class="section-title">Daftar Transaksi</h4>
+            <p class="section-muted">Cari transaksi dan filter berdasarkan status pembayaran</p>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center gap-3 mb-3 flex-wrap">
+          <div class="input-group" style="max-width:520px;">
+            <input id="txSearch" type="text" class="form-control"
+              placeholder="Cari ID, kode, customer, atau metode pembayaran...">
+            <button id="clearSearch" class="btn btn-outline-secondary" type="button">Bersihkan</button>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap">
+          <div style="min-width:190px;">
+            <select id="txFilterDelivery" class="form-select">
+              <option value="">Semua Pemesanan</option>
+              <option value="pickup">Pickup</option>
+              <option value="delivery">Pesan Antar</option>
+            </select>
+          </div>
+
+          <div style="min-width:200px;">
+            <select id="txFilterStatus" class="form-select">
+              <option value="">Semua Status</option>
+              <option value="Lunas">Lunas</option>
+              <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+              <option value="Dibatalkan">Dibatalkan</option>
+            </select>
+          </div>
+          </div>
+        </div>
+
+        <% if (transaksi && transaksi.length> 0) { %>
+          <% const openTx=transaksi.filter(function(x){ return x.status_pembayaran !=='Lunas' ; }); %>
+          <% const doneTx=transaksi.filter(function(x){ return x.status_pembayaran==='Lunas' ; }); %>
+
+          <!-- Tabel: Transaksi Belum Lunas -->
+          <h5 class="mb-3">Transaksi (Belum Lunas)</h5>
+          <% if (openTx.length> 0) { %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Kode</th>
+                    <th>Tipe</th>
+                    <th>Customer</th>
+                    <th>No. Telepon</th>
+                    <th>Pembayaran</th>
+                    <th class="total-column">Total</th>
+                    <th>Status</th>
+                    <th>Tanggal</th>
+                    <th width="260">Aksi</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <% openTx.forEach(function(t){ %>
+                    <tr data-table-group="open" data-id="<%= t.id %>" data-kode="<%= t.kode_transaksi %>"
+                      data-payment="<%= t.payment_method %>" data-status="<%= t.status_pembayaran %>"
+                      data-delivery="<%= t.delivery_type %>" data-customer="<%= t.recipient_name || '' %>"
+                      data-phone="<%= t.recipient_phone || '' %>">
+                      <td><%= t.id %></td>
+                      <td><span class="table-code" title="<%= t.kode_transaksi %>"><%= String(t.kode_transaksi).replace('INV-', '#') %></span></td>
+                      <td>
+                        <span class="plain-badge">
+                          <%= t.delivery_type === 'pickup' ? 'Pickup' : 'Pesan Antar' %>
+                        </span>
+                      </td>
+                      <td class="customer-cell"><%= t.delivery_type === 'delivery' ? (t.recipient_name || '-') : '-' %></td>
+                      <td class="customer-cell"><%= t.delivery_type === 'delivery' ? (t.recipient_phone || '-') : '-' %></td>
+                      <td><%= t.payment_method %></td>
+                      <td class="total-column">Rp <%= Number(t.total).toLocaleString('id-ID') %></td>
+                      <td>
+                        <% var badgeClass=t.status_pembayaran==='Lunas' ? 'status-paid' :
+                          (t.status_pembayaran==='Dibatalkan' ? 'status-cancelled' : 'status-pending' ); %>
+                        <span class="status-badge <%= badgeClass %>">
+                          <%= t.status_pembayaran %>
+                        </span>
+                      </td>
+                      <td><%= new Date(t.created_at).toLocaleString('id-ID') %></td>
+                      <td>
+                        <% if (t.status_pembayaran !== 'Dibatalkan') { %>
+                          <a href="/admin/transaksi/lunas/<%= t.id %>" class="btn btn-success btn-sm me-1">Lunas</a>
+                          <a href="/admin/transaksi/batal/<%= t.id %>" class="btn btn-danger btn-sm">Batal</a>
+                        <% } else { %>
+                          <span class="text-muted">-</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer tx-pagination" data-pagination-for="open"></div>
+          <% } else { %>
+            <div class="alert alert-secondary">Tidak ada transaksi menunggu.</div>
+          <% } %>
+
+          <!-- Tabel: Transaksi Lunas (dipisahkan ke bawah) -->
+          <h5 class="mt-4 mb-3">Transaksi Lunas</h5>
+          <% if (doneTx.length> 0) { %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Kode</th>
+                    <th>Tipe</th>
+                    <th>Customer</th>
+                    <th>No. Telepon</th>
+                    <th>Pembayaran</th>
+                    <th class="total-column">Total</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <% doneTx.forEach(function(t){ %>
+                    <tr data-table-group="done" data-id="<%= t.id %>" data-kode="<%= t.kode_transaksi %>"
+                      data-payment="<%= t.payment_method %>" data-status="<%= t.status_pembayaran %>"
+                      data-delivery="<%= t.delivery_type %>" data-customer="<%= t.recipient_name || '' %>"
+                      data-phone="<%= t.recipient_phone || '' %>">
+                      <td><%= t.id %></td>
+                      <td><span class="table-code" title="<%= t.kode_transaksi %>"><%= String(t.kode_transaksi).replace('INV-', '#') %></span></td>
+                      <td>
+                        <span class="plain-badge">
+                          <%= t.delivery_type === 'pickup' ? 'Pickup' : 'Pesan Antar' %>
+                        </span>
+                      </td>
+                      <td class="customer-cell"><%= t.delivery_type === 'delivery' ? (t.recipient_name || '-') : '-' %></td>
+                      <td class="customer-cell"><%= t.delivery_type === 'delivery' ? (t.recipient_phone || '-') : '-' %></td>
+                      <td><%= t.payment_method %></td>
+                      <td class="total-column">Rp <%= Number(t.total).toLocaleString('id-ID') %></td>
+                      <td><%= new Date(t.created_at).toLocaleString('id-ID') %></td>
+                      <td><span class="status-badge status-paid">Lunas</span></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer tx-pagination" data-pagination-for="done"></div>
+          <% } else { %>
+            <div class="text-muted">Belum ada transaksi yang lunas.</div>
+          <% } %>
+        <% } else { %>
+          <div class="text-center p-5">
+            <h5 class="text-muted">Belum ada transaksi.</h5>
+            <p class="text-muted">Transaksi akan muncul di sini setelah pelanggan melakukan pembelian.</p>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const searchEl = document.getElementById('txSearch');
+      const filterEl = document.getElementById('txFilterStatus');
+      const deliveryEl = document.getElementById('txFilterDelivery');
+      const clearBtn = document.getElementById('clearSearch');
+      const limit = 5;
+      const pages = {
+        open: 1,
+        done: 1,
+      };
+
+      function getFilteredRows(group) {
+        const q = (searchEl && searchEl.value || '').trim().toLowerCase();
+        const status = (filterEl && filterEl.value) || '';
+        const delivery = (deliveryEl && deliveryEl.value) || '';
+        const rows = Array.from(document.querySelectorAll('tr[data-table-group="' + group + '"]'));
+
+        return rows.filter(r => {
+          const kode = (r.dataset.kode || '').toLowerCase();
+          const payment = (r.dataset.payment || '').toLowerCase();
+          const customer = (r.dataset.customer || '').toLowerCase();
+          const phone = (r.dataset.phone || '').toLowerCase();
+          const id = (r.dataset.id || '').toLowerCase();
+          const rowStatus = (r.dataset.status || '');
+          const rowDelivery = (r.dataset.delivery || '');
+          const matchesQuery = !q || kode.includes(q) || payment.includes(q) || customer.includes(q) || phone.includes(q) || id.includes(q);
+          const matchesStatus = !status || rowStatus === status;
+          const matchesDelivery = !delivery || rowDelivery === delivery;
+
+          return matchesQuery && matchesStatus && matchesDelivery;
+        });
+      }
+
+      function renderPagination(group) {
+        const rows = Array.from(document.querySelectorAll('tr[data-table-group="' + group + '"]'));
+        const filteredRows = getFilteredRows(group);
+        const pagination = document.querySelector('[data-pagination-for="' + group + '"]');
+        const totalPages = Math.max(Math.ceil(filteredRows.length / limit), 1);
+
+        if (pages[group] > totalPages) {
+          pages[group] = totalPages;
+        }
+
+        const start = (pages[group] - 1) * limit;
+        const end = start + limit;
+
+        rows.forEach(function (row) {
+          row.style.display = 'none';
+        });
+
+        filteredRows.forEach(function (row, index) {
+          row.style.display = index >= start && index < end ? '' : 'none';
+        });
+
+        if (!pagination) {
+          return;
+        }
+
+        if (filteredRows.length <= limit) {
+          pagination.innerHTML = '';
+          return;
+        }
+
+        pagination.innerHTML = '';
+
+        const info = document.createElement('div');
+        info.className = 'pagination-info';
+        info.textContent = 'Menampilkan ' + (start + 1) + '-' + Math.min(end, filteredRows.length) + ' dari ' + filteredRows.length + ' transaksi';
+
+        const actions = document.createElement('div');
+        actions.className = 'pagination-actions';
+
+        const prev = document.createElement('button');
+        prev.type = 'button';
+        prev.className = 'page-button';
+        prev.textContent = 'Prev';
+        prev.disabled = pages[group] === 1;
+        prev.addEventListener('click', function () {
+          if (pages[group] > 1) {
+            pages[group] -= 1;
+            renderPagination(group);
+          }
+        });
+
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'page-button';
+        next.textContent = 'Next';
+        next.disabled = pages[group] === totalPages;
+        next.addEventListener('click', function () {
+          if (pages[group] < totalPages) {
+            pages[group] += 1;
+            renderPagination(group);
+          }
+        });
+
+        actions.appendChild(prev);
+        actions.appendChild(next);
+        pagination.appendChild(info);
+        pagination.appendChild(actions);
+      }
+
+      function filterRows() {
+        renderPagination('open');
+        renderPagination('done');
+      }
+
+      if (searchEl) searchEl.addEventListener('input', function () { pages.open = 1; pages.done = 1; filterRows(); });
+      if (filterEl) filterEl.addEventListener('change', function () { pages.open = 1; pages.done = 1; filterRows(); });
+      if (deliveryEl) deliveryEl.addEventListener('change', function () { pages.open = 1; pages.done = 1; filterRows(); });
+      if (clearBtn) clearBtn.addEventListener('click', function () { if (searchEl) searchEl.value = ''; if (filterEl) filterEl.value = ''; if (deliveryEl) deliveryEl.value = ''; pages.open = 1; pages.done = 1; filterRows(); });
+
+      filterRows();
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,36 @@
+<aside class="admin-sidebar">
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    <div class="brand-title">
+      Retail<br>
+      Minimarket
+    </div>
+  </div>
+
+  <nav class="nav-menu">
+    <a href="/admin" class="nav-link <%= active === 'dashboard' ? 'active' : '' %>">
+      <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+      Dashboard
+    </a>
+
+    <a href="/admin/add" class="nav-link <%= active === 'add' ? 'active' : '' %>">
+      <span class="nav-icon"><i class="bi bi-plus-square"></i></span>
+      Tambah Produk
+    </a>
+
+    <a href="/admin/transaksi" class="nav-link <%= active === 'transaksi' ? 'active' : '' %>">
+      <span class="nav-icon"><i class="bi bi-receipt"></i></span>
+      Transaksi
+    </a>
+
+    <a href="/admin/produk-terlaris" class="nav-link <%= active === 'produk-terlaris' ? 'active' : '' %>">
+      <span class="nav-icon"><i class="bi bi-graph-up-arrow"></i></span>
+      Produk Terlaris
+    </a>
+
+    <a href="/admin/laba-penjualan" class="nav-link <%= active === 'laba-penjualan' ? 'active' : '' %>">
+      <span class="nav-icon"><i class="bi bi-cash-stack"></i></span>
+      Laba Penjualan
+    </a>
+  </nav>
+</aside>

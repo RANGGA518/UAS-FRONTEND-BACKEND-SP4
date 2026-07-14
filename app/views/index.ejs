@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Admin Minimarket</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <%- include("partials/admin-style") %>
+</head>
+
+<body>
+
+  <div class="admin-shell">
+    <%- include("partials/admin-sidebar", { active: "dashboard" }) %>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <div class="eyebrow">Overview</div>
+          <h1 class="page-title">Dashboard Admin</h1>
+          <p class="page-subtitle">Kelola produk, stok, dan inventaris minimarket.</p>
+        </div>
+
+      </div>
+
+      <!-- Statistik -->
+
+      <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+          <div class="metric-card">
+            <div class="metric-label">
+              Total Produk
+            </div>
+
+            <h2 class="metric-value">
+              <%= produk.length %>
+            </h2>
+            <div class="metric-note">Produk aktif</div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="metric-card">
+            <div class="metric-label">
+              Total Stok
+            </div>
+
+            <h2 class="metric-value">
+              <%= produk.reduce((a,b)=>a + Number(b.stok),0) %>
+            </h2>
+            <div class="metric-note">Unit tersedia</div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="metric-card">
+            <div class="metric-label">
+              Nilai Inventaris
+            </div>
+
+            <h2 class="metric-value">
+              Rp
+              <%= produk .reduce( (a,b)=>
+                a +
+                (Number(b.harga) *
+                Number(b.stok)),
+                0
+                )
+                .toLocaleString("id-ID")
+                %>
+            </h2>
+            <div class="metric-note">Berdasarkan harga jual</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tabel Produk -->
+
+      <div class="card section-card">
+
+
+        <div>
+
+          <div class="section-heading">
+
+            <div>
+              <h4 class="section-title">
+                Daftar Produk
+              </h4>
+
+              <p class="section-muted">
+                Kelola seluruh produk minimarket
+              </p>
+            </div>
+
+            <% const kategoriList = [...new Set(produk.map(function(item){ return item.nama_kategori; }).filter(Boolean))]; %>
+
+            <div class="product-tools">
+              <form method="GET" action="/admin">
+              <input
+                type="text"
+                name="search"
+                class="form-control product-search"
+                placeholder="Cari nama, kode, kategori..."
+                value="<%= typeof search !== 'undefined' ? search : '' %>"
+              >
+              </form>
+
+              <select id="categoryFilter" class="form-select category-filter">
+                <option value="">Semua Kategori</option>
+                <% kategoriList.forEach(function(namaKategori){ %>
+                  <option value="<%= namaKategori %>"><%= namaKategori %></option>
+                <% }) %>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="table-responsive">
+
+            <table class="table align-middle table-hover">
+
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Produk</th>
+                  <th>Deskripsi</th>
+                  <th>Modal</th>
+                  <th>Jual</th>
+                  <th>Stok</th>
+                  <th>Gambar</th>
+                  <th width="170">
+                    Aksi
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                <% if(produk.length===0){ %>
+
+                  <tr>
+                    <td colspan="8" class="text-center text-muted py-5">
+                      <%= search ? 'Produk tidak ditemukan' : 'Belum ada produk' %>
+                    </td>
+                  </tr>
+
+                  <% } %>
+
+                    <% produk.forEach(p=> { %>
+
+                      <tr data-product-row data-category="<%= p.nama_kategori || '' %>">
+
+                        <td>
+                          <%= p.kode_barang %>
+                        </td>
+
+                        <td>
+                          <strong class="product-name-cell" title="<%= p.nama_barang %>">
+                            <%= p.nama_barang %>
+                          </strong>
+                        </td>
+
+                        <td>
+                          <span class="product-description-cell" title="<%= p.deskripsi || '' %>">
+                            <%= p.deskripsi %>
+                          </span>
+                        </td>
+
+                        <td>
+                          Rp
+                          <%= Number(p.harga_modal).toLocaleString("id-ID") %>
+                        </td>
+
+                        <td class="fw-bold text-primary">
+                          Rp
+                          <%= Number(p.harga).toLocaleString("id-ID") %>
+                        </td>
+
+                        <td>
+                          <span class="badge <%= Number(p.stok) === 0 ? 'bg-danger' : 'bg-primary' %>">
+                            <%= p.stok %>
+                          </span>
+                        </td>
+
+                        <td>
+
+                          <% if(p.gambar){ %>
+
+                            <img src="/uploads/<%= p.gambar %>" class="product-thumb">
+
+                            <% } else { %>
+
+                              <span class="text-muted">
+                                -
+                              </span>
+
+                              <% } %>
+
+                        </td>
+
+                        <td>
+
+                          <a href="/admin/edit/<%= p.kode_barang %>" class="btn btn-warning btn-sm">
+                            Edit
+                          </a>
+
+                          <a href="/admin/delete/<%= p.kode_barang %>" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Yakin hapus produk ini?')">
+                            Hapus
+                          </a>
+
+                        </td>
+
+                      </tr>
+
+                      <% }) %>
+
+                    <tr id="categoryEmptyRow" style="display:none;">
+                      <td colspan="8" class="text-center text-muted py-5">
+                        Produk dengan kategori ini tidak ditemukan
+                      </td>
+                    </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <% if(produk.length > 5){ %>
+            <div class="table-footer" id="productPagination">
+              <div class="pagination-info" id="productPageInfo"></div>
+
+              <div class="pagination-actions">
+                <button class="page-button" type="button" id="prevProductPage">Prev</button>
+                <div class="pagination-pages" id="productPageNumbers"></div>
+                <button class="page-button" type="button" id="nextProductPage">Next</button>
+              </div>
+            </div>
+          <% } %>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('[data-product-row]'));
+      const pagination = document.getElementById('productPagination');
+      const pageInfo = document.getElementById('productPageInfo');
+      const pageNumbers = document.getElementById('productPageNumbers');
+      const prevBtn = document.getElementById('prevProductPage');
+      const nextBtn = document.getElementById('nextProductPage');
+      const categoryFilter = document.getElementById('categoryFilter');
+      const emptyRow = document.getElementById('categoryEmptyRow');
+      const limit = 5;
+      let currentPage = 1;
+
+      if (!rows.length) {
+        return;
+      }
+
+      function getFilteredRows() {
+        const selectedCategory = categoryFilter ? categoryFilter.value : '';
+
+        return rows.filter(function (row) {
+          return !selectedCategory || row.dataset.category === selectedCategory;
+        });
+      }
+
+      function renderPageButtons(totalPages) {
+        if (!pageNumbers) {
+          return;
+        }
+
+        pageNumbers.innerHTML = '';
+
+        for (let page = 1; page <= totalPages; page++) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'page-button' + (page === currentPage ? ' active' : '');
+          button.textContent = page;
+          button.addEventListener('click', function () {
+            currentPage = page;
+            renderPagination();
+          });
+
+          pageNumbers.appendChild(button);
+        }
+      }
+
+      function renderPagination() {
+        const filteredRows = getFilteredRows();
+        const totalPages = Math.max(Math.ceil(filteredRows.length / limit), 1);
+
+        if (currentPage > totalPages) {
+          currentPage = totalPages;
+        }
+
+        const start = (currentPage - 1) * limit;
+        const end = start + limit;
+
+        rows.forEach(function (row) {
+          row.style.display = 'none';
+        });
+
+        filteredRows.forEach(function (row, index) {
+          row.style.display = index >= start && index < end ? '' : 'none';
+        });
+
+        if (emptyRow) {
+          emptyRow.style.display = filteredRows.length ? 'none' : '';
+        }
+
+        if (pagination) {
+          pagination.style.display = filteredRows.length > limit ? '' : 'none';
+
+          if (pageInfo && filteredRows.length) {
+            pageInfo.textContent = 'Menampilkan ' + (start + 1) + '-' + Math.min(end, filteredRows.length) + ' dari ' + filteredRows.length + ' produk';
+          }
+
+          if (prevBtn) {
+            prevBtn.disabled = currentPage === 1;
+          }
+
+          if (nextBtn) {
+            nextBtn.disabled = currentPage === totalPages;
+          }
+        }
+
+        renderPageButtons(totalPages);
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          if (currentPage > 1) {
+            currentPage -= 1;
+            renderPagination();
+          }
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          const totalPages = Math.max(Math.ceil(getFilteredRows().length / limit), 1);
+
+          if (currentPage < totalPages) {
+            currentPage += 1;
+            renderPagination();
+          }
+        });
+      }
+
+      if (categoryFilter) {
+        categoryFilter.addEventListener('change', function () {
+          currentPage = 1;
+          renderPagination();
+        });
+      }
+
+      renderPagination();
+    })();
+  </script>
+
+</body>
+
+</html>
